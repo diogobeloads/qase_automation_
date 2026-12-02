@@ -1,0 +1,3 @@
+# Só é necessário para o modo com API da OpenAI (--mode review)
+-r requirements.txt
+openai
