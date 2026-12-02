@@ -114,6 +114,79 @@ Gera direto o documento de revisão. Os demais passos são iguais.
 | `--epic-suite-id` | No `publish`: ID da pasta do épico no Qase, quando ela não puder ser localizada sozinha |
 | `--dry-run` | No `publish`: mostra o que seria criado, sem chamar o Qase |
 
+## Como adicionar uma nova User Story
+
+Substitua `<CHAVE-DA-US>` pela chave do card no Jira e `<CHAVE-DO-EPICO>` pela chave do épico. Rode os comandos dentro da pasta do projeto, ou use `rodar.bat` / `./rodar.sh` no lugar de `python main.py`.
+
+### Antes de começar
+
+No Jira, confira se o card tem:
+- uma descrição clara, com o comportamento esperado;
+- um épico pai. Se não tiver, acrescente `--epic <CHAVE-DO-EPICO>` no primeiro comando.
+
+No Qase, a pasta do épico precisa existir. A pasta da história é criada ou reaproveitada pelo programa.
+
+### Passo a passo
+
+**1. Gerar o prompt**
+
+```bash
+python main.py --story <CHAVE-DA-US> --mode prompt
+```
+
+Cria `data/output/<CHAVE-DA-US>.prompt.txt`.
+
+**2. Usar a IA**
+
+Copie todo o texto do arquivo gerado e cole em um chat de IA. Copie a resposta (o JSON) e salve em `data/output/<CHAVE-DA-US>.resposta.json`.
+
+**3. Importar e validar**
+
+```bash
+python main.py --story <CHAVE-DA-US> --mode import
+```
+
+Gera `data/output/<CHAVE-DA-US>.json` e mostra a quantidade de erros e avisos.
+
+**4. Revisar**
+
+Abra `data/output/<CHAVE-DA-US>.json` e confira:
+
+- `issues` com `error`: corrija. Cenários em `rejected_scenarios` têm Gherkin inválido; arrume e mova para `scenarios`.
+- `acceptance_criteria`: remova o que a IA inventou e não está no card.
+- `scenarios`: confirme que cada cenário faz sentido.
+- `needs_confirmation`: itens `true` não são publicados. Depois de confirmar a regra com o time, ajuste o texto e mude para `false`.
+- Quando estiver tudo certo, mude `"approved"` para `true`.
+
+**5. Simular a publicação**
+
+```bash
+python main.py --story <CHAVE-DA-US> --mode publish --dry-run
+```
+
+Mostra o que seria criado, sem enviar nada ao Qase.
+
+**6. Publicar**
+
+```bash
+python main.py --story <CHAVE-DA-US> --mode publish
+```
+
+Cria a pasta `[US - <número>] Título` com as subpastas `AC` e `TC`, dentro do épico.
+
+**7. Conferir no Qase**
+
+Verifique se os casos estão na pasta certa e se os passos aparecem legíveis.
+
+### Pontos de atenção
+
+- Cada história tem arquivos próprios em `data/output/`, identificados pela chave. Use a chave correta nos nomes.
+- Publicar de novo a mesma história não duplica nada: o programa cria só o que faltar.
+- Se você alterar um cenário já publicado, o programa avisa, mas não atualiza o caso no Qase. Edite o caso diretamente no Qase.
+- Para publicar itens que estavam pendentes, mude `needs_confirmation` para `false` e rode o `publish` de novo. Só esses itens serão criados.
+- Se apagar algo no Qase, apague também `data/registry/published_cases.json`. Caso contrário, o programa considera o item ainda publicado.
+- A pasta do épico é localizada pela chave do Jira no título ou na descrição da pasta. Se não for encontrada, o programa cria uma nova fora do lugar. Para evitar isso, coloque o link do épico na descrição da pasta ou use `--epic-suite-id <ID-DA-PASTA>`.
+
 ## Revisão e aprovação
 
 O arquivo `data/output/<HISTÓRIA>.json` contém:
