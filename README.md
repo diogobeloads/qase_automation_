@@ -197,3 +197,4 @@ Os testes usam clientes falsos de Jira, IA e Qase: não precisam de rede nem de 
 - A pasta `data/` pode conter texto de histórias e critérios da sua empresa. Ela está no `.gitignore`.
 - O conteúdo dos cards é enviado à IA que você usar (API ou chat). Confira a política da sua empresa antes de usar com dados sensíveis.
 # qase_automation_
+# qase_automation_
